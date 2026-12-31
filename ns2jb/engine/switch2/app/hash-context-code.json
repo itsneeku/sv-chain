@@ -1,0 +1,20 @@
+{
+  "update": {
+    "offset": 6009136,
+    "bytes": "f03800d0112643f91022199120021fd6"
+  },
+  "destroy": {
+    "offset": 6009168,
+    "bytes": "f03800d0112e43f91062199120021fd6"
+  },
+  "initialize": {
+    "offset": 6009184,
+    "bytes": "f03800d0113243f91082199120021fd6"
+  },
+  "finish": {
+    "offset": 6009200,
+    "bytes": "f03800d0113643f910a2199120021fd6"
+  },
+  "contextBytes": 120,
+  "source": "Existing GenerateSha256Hash wrapper at SDK+0x15dce0: context at sp+8, zero word at context+0x70; initialize(context), update(context,data,size), finish(context,out,outSize), destroy(context)."
+}

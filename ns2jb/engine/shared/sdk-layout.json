@@ -1,0 +1,40 @@
+{
+  "mountTableOffset": 13865456,
+  "mountTableOffsetVa": "0xd391f0",
+  "mountTableOffsetEvidence": "Ghidra disassemble_function /v4.0.0/sdk @0x71001e71d0 (nn::fs::detail::Find global wrapper) shows adrp x0,0x7100d39000; add x0,x0,#0x1f0 -> loader address 0x7100d391f0, ELF VA 0xd391f0; get_functions @0x71001e71d0 decompiled_code passes (MountTable *)&DAT_7100d391f0 to MountTable::Find(param_1,param_2). get_functions @0x71001e0980 (MountTable::Mount) and @0x71001e0b78 (MountTable::Find) confirm the layout used by inspect-mounts.cjs:35-60: +8 is the first list node, node+8 is next, node+0x10 is the 16-byte mount name, accessor=node-8. This is the SDK-relative offset of the global nn::fs::detail::MountTable list sentinel/manager.",
+  "verifiedFunctions": [
+    {
+      "offset": 1995216,
+      "va": "0x1e71d0",
+      "name": "nn::fs::detail::Find (global MountTable wrapper)",
+      "smilebasic_offset": 661008,
+      "bytes": "fd7bbfa9fd030091e20301aae10300aa805a00d000c00791165d0f94007c4092fd7bc1a8c0035fd6",
+      "evidence": "Ghidra get_functions /v4.0.0/sdk @0x71001e71d0: size 40, body 0x71001e71d0..0x71001e71f7, signature Find(FileSystemAccessor**, char const*); decompiled_code calls nn::fs::detail::MountTable::Find((MountTable *)&DAT_7100d391f0, param_1, param_2). SmileBASIC 0xa1610 disassembly is the same wrapper: computes &mountTable (adrp 0xd1c000 + 0x8a0), shifts x1/x2, tail-branches to MountTable::Find. Bytes read with read_memory /v4.0.0/sdk @0x71001e71d0 length 40."
+    },
+    {
+      "offset": 1969016,
+      "va": "0x1e0b78",
+      "name": "nn::fs::detail::MountTable::Find",
+      "smilebasic_offset": 634324,
+      "bytes": "fd7bbca9f85f01a9fd030091f65702a9f44f03a9a20200b414400091f70300aae00314aaf60302aaf50301aa53409e52b306a072c54a0f94f80640f91f0317eb0002005400430091e10316aa0202805216530f9400010034180740f91f0317eb21ffff540700001453c08b52f305a07206000014f3031faa082300d1a80200f9e00314aacd4a0f94e00313aaf44f43a9f65742a9f85f41a9fd7bc4a8c0035fd6",
+      "evidence": "Ghidra get_functions /v4.0.0/sdk @0x71001e0b78: signature Find(MountTable *this, FileSystemAccessor** out, char const* name), size 160, body 0x71001e0b78..0x71001e0c17; decompiled_code locks this+0x10, walks circular list from this+8, strncmp(node+0x10, name, 0x10), stores node-8 in *out, returns 0x35f202/0x2f5e02. Matches SmileBASIC 0x9add4 instruction-for-instruction in behavior and error constants. Bytes read with read_memory /v4.0.0/sdk @0x71001e0b78 length 160."
+    },
+    {
+      "offset": 1966240,
+      "va": "0x1e00a0",
+      "name": "nn::fs::detail::FileSystemAccessor::GetEntryType",
+      "smilebasic_offset": 631568,
+      "bytes": "ff8301d1fd7b03a9fdc30091f52300f9f44f05a9f40300aae0230091f50302aaf30301aa8b780f94e1230091e00314aae20315aa8b780f9400010035730200b4801640f9e2230091e10313aa080040f9082940f900013fd6137c4092e00b40f9ff0b00f9600000b4e10f40f981770f94e00313aaf44f45a9f52340f9fd7b43a9ff830191c0035fd653c08b52f305a072e00b40f9ff0b00f980feffb5f5ffff17",
+      "evidence": "Ghidra get_functions /v4.0.0/sdk @0x71001e00a0: signature GetEntryType(FileSystemAccessor *this, DirectoryEntryType* out, char const* path), size 160, body 0x71001e00a0..0x71001e013f; decompiled_code calls Path::Path, SetUpPath(this, path, string), checks out != null (else 0x2f5e02), then calls [this+0x28] vtable+0x50. Matches SmileBASIC 0x9a310 (0x5c0d10 path ctor, 0x5c0d20 path setup, this+0x28/vtable+0x50, 0x2f5e02). Bytes read with read_memory /v4.0.0/sdk @0x71001e00a0 length 160."
+    },
+    {
+      "offset": 2150668,
+      "va": "0x20d10c",
+      "name": "nn::fs::detail::FileSystemServiceObjectAdapter::DoGetEntryType",
+      "smilebasic_offset": 824192,
+      "bytes": "fd7bbda9fc0b00f9fd030091f44f02a9ff430cd1f40300aae00302aaf30301aabdc30e94e8031faae92300910b6868384b0100342a01088b0c00088b4b0100398b0540392b010034080900911f010c714b050039c1feff54ea2300910900088b4801088b05000014ea2300914801088b89050091080500911f010039280500d1091d4038e9ffff350801004b1f010c7128010054800a40f9e2230091e10313aa080040f9083140f900013fd6007c40920300001440c09c52c005a072ff430c91f44f42a9fc0b40f9fd7bc3a8c0035fd6",
+      "evidence": "Ghidra get_functions /v4.0.0/sdk @0x710020d10c: signature DoGetEntryType(FileSystemServiceObjectAdapter *this, DirectoryEntryType* out, Path const* path), size 208, body 0x710020d10c..0x710020d1db; decompiled_code copies Path::GetString into a 0x300-byte buffer, returns 0x2ee602 if length > 0x300, then calls [this+0x10] vtable+0x60. Matches SmileBASIC 0xc9380 (0x5c0cd0 GetString, 0x300 copy loop, [this+0x10] vtable+0x60, 0x2ee602). Bytes read with read_memory /v4.0.0/sdk @0x710020d10c length 208."
+    }
+  ],
+  "_note": "All five values filled from Ghidra /v4.0.0/sdk (loader base 0x7100000000; ELF VA = loader_addr - 0x7100000000). verifiedFunctions entries correspond in order to SmileBASIC sdk-layout.json entries [0xa1610, 0x9add4, 0x9a310, 0xc9380] and are verified-only byte pins in inspect-mounts.cjs:37-47 and mounted-save.cjs:17-20. Hard-coded SmileBASIC object-layout constants elsewhere in inspect-mounts.cjs (memcpy 0x586fb0, session-manager 0x800/3, RomFS pointers sdk+0xcb7598/0xcb46d8/0xcb5508) are outside this table and still require separate Violet porting."
+}

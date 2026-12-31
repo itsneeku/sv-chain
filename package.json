@@ -1,0 +1,28 @@
+{
+  "name": "sv-chain",
+  "private": true,
+  "type": "module",
+  "bin": {
+    "sv-chain": "./src/cli/cli.ts"
+  },
+  "engines": {
+    "node": ">=26"
+  },
+  "scripts": {
+    "cli": "node --disable-warning=ExperimentalWarning src/cli/cli.ts",
+    "radio": "sudo setpriv --reuid=$(id -u) --regid=$(id -g) --init-groups --inh-caps=+net_admin,+net_raw --ambient-caps=+net_admin,+net_raw node --disable-warning=ExperimentalWarning src/cli/cli.ts",
+    "help": "npm run --silent cli -- --help",
+    "doctor": "npm run --silent radio -- doctor",
+    "leak": "npm run --silent radio -- leak --live --hold",
+    "run": "npm run --silent radio -- run",
+    "serve": "npm run --silent radio -- serve",
+    "mock": "npm run --silent cli -- run --offline-mock",
+    "kaihen": "npm run --silent radio -- serve --live --stage ro-preflight,ro-hold,ro-retained,ro-root,ro-fs-bootstrap,ro-bootstrap-pre,ro-package,ro-bind,ro-launch,ro-activate,hen-stage,hen-start",
+    "test": "node --test 'test/*/*.test.ts'",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "devDependencies": {
+    "typescript": "^7.1.2",
+    "@types/node": "^26.0.0"
+  }
+}

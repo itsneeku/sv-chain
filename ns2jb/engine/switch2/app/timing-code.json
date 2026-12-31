@@ -1,0 +1,16 @@
+{
+  "functions": {
+    "tick": {
+      "offset": 3634448,
+      "bytes": "20e03bd5c0035fd6"
+    },
+    "frequency": {
+      "offset": 3634496,
+      "bytes": "00009f528024a072c0035fd6"
+    },
+    "priority": {
+      "offset": 3634064,
+      "bytes": "0088c079c0035fd6"
+    }
+  }
+}

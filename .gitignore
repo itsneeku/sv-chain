@@ -1,0 +1,9 @@
+node_modules/
+
+logs/*
+!logs/.gitkeep
+
+res/*
+!res/.gitkeep
+
+tools/
