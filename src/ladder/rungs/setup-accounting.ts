@@ -12,6 +12,8 @@ import { ensureMountsJson } from "../mounts.ts";
 import type { RungContext, RungResult } from "../types.ts";
 
 const SETUP_EXPECTED_TOTAL = 0x8100;
+const SETUP_EXPECTED_TOTALS = new Set([0x8100, 0x8660]);
+const PIN_ALLOCATION_DELTAS = new Set([0x3c90, 0x3f40]);
 const MODELS: Readonly<Record<string, number>> = Object.freeze({ A: 0x1c0, B: 0xe0, C: 0, D1: 0x3530, F1: 0x70, F2: 0x4d0, D2: 0x3530, G: 0x3530, H: 0, I: 0, K: 0, J: 0 });
 
 function hex(value: number | bigint | null | undefined): string {
@@ -332,8 +334,8 @@ export async function runSetupAccounting(ctx: RungContext): Promise<RungResult> 
       let carrier = "unattributed";
       const stepC = steps["C"] as { delta: number };
       const stepA = steps["A"] as { delta: number };
-      if (total === SETUP_EXPECTED_TOTAL) {
-        if (stepD1.delta === 0x3c90 && stepD2.delta === 0x3c90) carrier = "H1-pin";
+      if (SETUP_EXPECTED_TOTALS.has(total)) {
+        if (PIN_ALLOCATION_DELTAS.has(stepD1.delta) && stepD1.delta === stepD2.delta) carrier = "H1-pin";
         else if (stepC.delta === 0xec0) carrier = "H2-romclone";
         else if (stepA.delta - 0x1c0 === 0xec0) carrier = "H3-domain";
       }
@@ -341,9 +343,9 @@ export async function runSetupAccounting(ctx: RungContext): Promise<RungResult> 
 
       let failure: Error | null = null;
       if (runningSum !== total) failure = new Error(`setup-accounting running sum ${hex(runningSum)} != Q0-Qfinal total ${hex(total)}`);
-      else if (total !== SETUP_EXPECTED_TOTAL) {
+      else if (!SETUP_EXPECTED_TOTALS.has(total)) {
         failure = new Error(
-          `setup-accounting total ${hex(total)} (${total}) != expected ${hex(SETUP_EXPECTED_TOTAL)} (${SETUP_EXPECTED_TOTAL}); measured steps: ` +
+          `setup-accounting total ${hex(total)} (${total}) != expected ${hex(SETUP_EXPECTED_TOTAL)} (${SETUP_EXPECTED_TOTAL}) or 0x8660 (34400); measured steps: ` +
             Object.entries(steps)
               .filter(([label]) => label !== "G")
               .map(([label, item]) => `${label}=${(item as { deltaHex: string }).deltaHex}`)

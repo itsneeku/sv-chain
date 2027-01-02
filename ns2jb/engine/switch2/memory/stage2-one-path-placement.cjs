@@ -20,8 +20,14 @@ const PARKING_RELEASE_BYTES = PARKING_OBJECTS * 0x20;
 // At that point the Path and pin are live and the parking holes are released.
 // The quiet reference report already includes its own 0x20 request.
 const COMMIT_LOW_WATER_BYTES = 0x8000;
-const LOW_WATER_CHARGE = COMMIT_LOW_WATER_BYTES + PATH_ALLOCATION_BYTES +
-  PIN_ALLOCATION_BYTES - PARKING_RELEASE_BYTES - REPORT_REFERENCE_CREDIT;
+// The command-200 object allocation is 0x3C90 on the reference console and
+// 0x3F40 on some multilingual consoles (issue #9). Keep the reference value
+// as the default; the probe measures the live value before placement.
+function lowWaterCharge(pinAllocationBytes = PIN_ALLOCATION_BYTES) {
+  return COMMIT_LOW_WATER_BYTES + PATH_ALLOCATION_BYTES + pinAllocationBytes -
+    PARKING_RELEASE_BYTES - REPORT_REFERENCE_CREDIT;
+}
+const LOW_WATER_CHARGE = lowWaterCharge();
 const EXPECTED_PATH_RESULT = 0x2ee602;
 const WORKER_TRANSPORT_RESULTS = Object.freeze({commit: 3, path: 5, pin: 5});
 const DIRTY_REQUEST_BASE_OFFSET = 0x2d0000;
@@ -365,6 +371,6 @@ function create(context) {
 
 module.exports = {create, PATH_BYTES, PATH_ALLOCATION_BYTES,
   PIN_ALLOCATION_BYTES, PARKING_OBJECTS, PARKING_RELEASE_BYTES,
-  COMMIT_LOW_WATER_BYTES, LOW_WATER_CHARGE,
+  COMMIT_LOW_WATER_BYTES, LOW_WATER_CHARGE, lowWaterCharge,
   EXPECTED_PATH_RESULT, WORKER_TRANSPORT_RESULTS,
   dirtyExchangePlan, setupExchangePlan};

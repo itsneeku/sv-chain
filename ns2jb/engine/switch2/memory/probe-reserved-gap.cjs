@@ -41,7 +41,7 @@ async function main(options = {}) {
 
   const maxFieldSequence = 7;
 
-  const pinAllocationBytes = stage2OnePathPlacement.PIN_ALLOCATION_BYTES;
+  let pinAllocationBytes = stage2OnePathPlacement.PIN_ALLOCATION_BYTES;
   const parkingBatchObjects = stage2OnePathPlacement.PARKING_OBJECTS;
   const parkingBatchBytes = stage2OnePathPlacement.PARKING_RELEASE_BYTES;
 
@@ -447,7 +447,26 @@ async function main(options = {}) {
       check(!byLabel.get('commit file').result, 'Commit file creation failed');
     });
     await save();
+    async function allocatorFree() {
+      const reset = await s.ipc('Reset allocator low-water before pin measurement', root, 1009);
+      check(!reset.result && reset.data.length >= 48,
+        'Pin allocation allocator reset failed');
+      const reply = await s.ipc('Read allocator free after pin measurement', root, 1009);
+      check(!reply.result && reply.data.length >= 48,
+        'Pin allocation allocator read failed');
+      return Number(reply.data.readBigUInt64LE(40));
+    }
+    const beforePinFree = await allocatorFree();
     const storage = domain.oneHandle(await s.ipc('Open own gap content', root, 200));
+    const afterPinFree = await allocatorFree();
+    const measuredPinAllocationBytes = beforePinFree - afterPinFree;
+    check(Number.isSafeInteger(measuredPinAllocationBytes) &&
+      measuredPinAllocationBytes > 0,
+      `Invalid command-200 allocation measurement: ${beforePinFree} - ${afterPinFree}`);
+    pinAllocationBytes = measuredPinAllocationBytes;
+    placement.setOnePathPinAllocation(pinAllocationBytes,
+      stage2OnePathPlacement.lowWaterCharge(pinAllocationBytes));
+    report.placementConfig.pinAllocationBytes = pinAllocationBytes;
     const storageSize = await domain.storageSize(s, storage);
 
     report.storageSize = storageSize.toString();

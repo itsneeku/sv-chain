@@ -39,16 +39,21 @@ function create(context) {
     fragmentObjectsPerSpan, fragmentAnchorObjects, manufacturedGapGroups,
     reservationBlockerObjects, gapBoundaryExtraObjects,
     parkingBatchObjects, parkingObjectCount,
-    parkingBatchBytes, pinAllocationBytes,
-    onePathLowWaterCharge,
+    parkingBatchBytes,
     reservationReleaseBase,
     reservationReleaseTemplate,
     onAllocatorInterference = async () => {},
   } = context;
+  let {pinAllocationBytes, onePathLowWaterCharge} = context;
   let parking = null;
   let requestTemplate = null;
   const owner = group => ({label: 'Gap reservation group',
     handle: group.owner, root: group.rootObject});
+
+  function setOnePathPinAllocation(bytes, lowWaterCharge) {
+    pinAllocationBytes = bytes;
+    onePathLowWaterCharge = lowWaterCharge;
+  }
 
   async function rejectAllocatorInterference(stage, message, details = {}) {
     const evidence = {stage, ...details,
@@ -1090,7 +1095,8 @@ function create(context) {
       !state.targetRoot && !state.targetFence;
   }
 
-  return {initialize, settledMemory, expectedMemory, expectedCurrentMemory,
+  return {initialize, setOnePathPinAllocation,
+    settledMemory, expectedMemory, expectedCurrentMemory,
     reservePlacementGroup, closeGroup, stabilizeReservation,
     refillNativeLinkRelease,
     placeOnePathTarget, releaseTargetParking,
